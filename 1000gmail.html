@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công Cụ Tạo Biến Thể Email</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .container {
+            background-color: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+        h2 {
+            color: #38bdf8;
+            text-align: center;
+            margin-top: 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #94a3b8;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: #fff;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #0369a1;
+        }
+        .result-box {
+            margin-top: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 250px;
+            background-color: #0f172a;
+            color: #4ade80;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            padding: 10px;
+            box-sizing: border-box;
+            font-family: monospace;
+            resize: vertical;
+        }
+        .info {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Email Generator Pro</h2>
+    
+    <label for="gmail_goc">Nhập Email gốc:</label>
+    <input type="text" id="gmail_goc" placeholder="Ví dụ: vidu" value="vidu">
+    <div class="info">* Lưu ý: Chỉ nhập phần tên trước ký tự @</div>
+
+    <label for="duoi_email">Chọn đuôi Email:</label>
+    <select id="duoi_email">
+        <option value="@gmail.com">@gmail.com</option>
+        <option value="@vidu.com">@vidu.com</option>
+    </select>
+
+    <label for="loai_tao">Chọn cấu trúc tạo:</label>
+    <select id="loai_tao">
+        <option value="plus">Thêm số thứ tự phân tách bằng dấu cộng (vidu+1, vidu+2...)</option>
+        <option value="dot">Xáo trộn dấu chấm ngẫu nhiên (vi.du, v.i.du...)</option>
+    </select>
+
+    <label for="so_luong">Số lượng muốn tạo (Tối đa 1000):</label>
+    <input type="number" id="so_luong" value="1000" min="1" max="1000">
+
+    <button onclick="taoGmailPhu()">BẮT ĐẦU TẠO ĐỒNG LOẠT</button>
+
+    <div class="result-box">
+        <label for="ket_qua">Danh sách Email phụ tạo ra:</label>
+        <textarea id="ket_qua" readonly placeholder="Kết quả sẽ hiển thị ở đây..."></textarea>
+    </div>
+</div>
+
+<script>
+function taoGmailPhu() {
+    let emailGoc = document.getElementById('gmail_goc').value.trim();
+    let duoiEmail = document.getElementById('duoi_email').value;
+    let loaiTao = document.getElementById('loai_tao').value;
+    let soLuong = parseInt(document.getElementById('so_luong').value) || 1000;
+    let textarea = document.getElementById('ket_qua');
+    
+    // Loại bỏ các ký tự @ hoặc tên miền nếu người dùng lỡ nhập vào ô tên
+    emailGoc = emailGoc.split('@')[0];
+
+    if(!emailGoc) {
+        alert('Vui lòng nhập tên email gốc!');
+        return;
+    }
+
+    let danhSach = [];
+
+    if (loaiTao === 'plus') {
+        // Cấu trúc dấu cộng tăng dần
+        for (let i = 1; i <= soLuong; i++) {
+            danhSach.push(`${emailGoc}+${i}${duoiEmail}`);
+        }
+    } else {
+        // Cấu trúc trộn dấu chấm ngẫu nhiên
+        let templates = new Set();
+        let maxSựLựaChọn = Math.pow(2, emailGoc.length - 1);
+        
+        // Tránh vòng lặp vô hạn nếu chuỗi quá ngắn không đủ tạo 1000 dấu chấm khác nhau
+        let gioiHanVongLap = 0; 
+        
+        while(templates.size < soLuong && templates.size < maxSựLựaChọn && gioiHanVongLap < 10000) {
+            gioiHanVongLap++;
+            let config = (Math.random() * maxSựLựaChọn) >> 0;
+            let emailBienThe = "";
+            for (let i = 0; i < emailGoc.length; i++) {
+                emailBienThe += emailGoc[i];
+                if ((config >> i) & 1 && i !== emailGoc.length - 1) {
+                    emailBienThe += ".";
+                }
+            }
+            templates.add(emailBienThe + duoiEmail);
+        }
+        danhSach = Array.from(templates);
+        
+        if(danhSach.length < soLuong && loaiTao === 'dot') {
+            alert(`Tên gốc "${emailGoc}" quá ngắn, chỉ tạo được tối đa ${danhSach.length} kiểu dấu chấm khác nhau.`);
+        }
+    }
+
+    textarea.value = danhSach.join('\n');
+}
+</script>
+
+</body>
+</html>
